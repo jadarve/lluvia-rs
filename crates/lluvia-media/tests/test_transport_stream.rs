@@ -132,26 +132,38 @@ pub fn test_packed_view() -> Result<(), String> {
 }
 
 #[test]
-fn print_file() -> Result<(), String> {
+fn print_file() -> anyhow::Result<()> {
     let data = {
-        let bytes_vec = std::fs::read("../../local/sample.ts").map_err(|e| e.to_string())?;
+        let bytes_vec = std::fs::read("../../local/sample.ts")?;
         bytes::Bytes::from_owner(bytes_vec)
     };
 
-    for n in 0..10 {
-        for i in 0..ts::PACKET_SIZE {
-            let byte = data[i + n * ts::PACKET_SIZE];
-            print!("0x{:02X},", byte);
-        }
-        println!();
-    }
-
-    // for i in 0..data.len() / ts::PACKET_SIZE {
-    //     let packet_slice = data.slice(i * ts::PACKET_SIZE..(i + 1) * ts::PACKET_SIZE);
-    //     let packet_view = ts::PacketView::new(packet_slice);
-    //     assert!(packet_view.is_valid().is_ok());
-    //     println!("{:?}", packet_view);
+    // for n in 0..10 {
+    //     for i in 0..ts::PACKET_SIZE {
+    //         let byte = data[i + n * ts::PACKET_SIZE];
+    //         print!("0x{:02X},", byte);
+    //     }
+    //     println!();
     // }
+
+    for i in 0..data.len() / ts::PACKET_SIZE {
+        let packet_slice = data.slice(i * ts::PACKET_SIZE..(i + 1) * ts::PACKET_SIZE);
+        let packet = ts::PacketView::new(packet_slice);
+        assert!(packet.is_valid().is_ok());
+
+        if packet.pid() == 0x0000 {
+            let payload = packet.payload()?;
+
+            // then parse the payload as a PAT
+            // I may need several TS packets to parse the PAT
+            // Need to start designing sparse readers for: PAT, PMT?, PES packets
+            // There could be several modes:
+            // * Full: The byte stream is complete and seekable
+            // * Stream: Packets come from a stream (e.g. socket), need to wait
+            let pat = ts::view::PAT::try_from(payload)?;
+            println!("{pat:#?}");
+        }
+    }
 
     Ok(())
 }

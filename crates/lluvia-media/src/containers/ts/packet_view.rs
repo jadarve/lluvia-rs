@@ -267,7 +267,7 @@ impl std::fmt::Debug for AdaptationFieldView {
 }
 
 pub struct PayloadView {
-    data: bytes::Bytes,
+    pub(crate) data: bytes::Bytes,
 }
 
 impl PayloadView {
