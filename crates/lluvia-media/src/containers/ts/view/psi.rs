@@ -2,6 +2,17 @@ use std::fmt::Debug;
 
 use crate::containers::ts::{bits, PayloadView, TsError};
 
+///////////////////////////////////////////////////////////////////////////////
+// Program Specific Information Section Pointer
+///////////////////////////////////////////////////////////////////////////////
+
+/// TODO: parse from a PayloadView
+pub struct PSIPointer {
+    /// Number of bytes immediately after this field where the
+    /// next PSI section starts
+    pub pointer_field: u8,
+}
+
 #[repr(u8)]
 #[allow(non_camel_case_types)]
 #[derive(Debug)]
@@ -46,6 +57,10 @@ impl From<u8> for ProgramSpecificInformationTableId {
         }
     }
 }
+
+///////////////////////////////////////////////////////////////////////////////
+// Program Association Table
+///////////////////////////////////////////////////////////////////////////////
 
 /// Program Association Table
 /// TODO: I may need more than one TS packet to decode a full PAT
@@ -133,7 +148,7 @@ impl TryFrom<PayloadView> for PAT {
 
     fn try_from(value: PayloadView) -> Result<Self, Self::Error> {
         Ok(Self {
-            // TODO: need to consider pointers (page 54, Section  )
+            // TODO: need to consider pointers (page 54, Section 2.4.4.2)
             data: value.data.slice(1..),
         })
     }

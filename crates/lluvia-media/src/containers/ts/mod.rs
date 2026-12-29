@@ -6,6 +6,7 @@ mod reader;
 
 pub(crate) mod bits;
 
+pub mod mux;
 pub mod view;
 
 pub use enums::*;
