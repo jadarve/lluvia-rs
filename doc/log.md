@@ -45,6 +45,7 @@
 * Run Horn Schunck algorithm on real images.
   - Need Flow to color node to visualize results.
 
-## 2026-07-01
+## 2026-10-30
 
-* 
+* Parse PAT (Program Association Table) and PMT (Program Mapping Table) tables for TS.
+  Page 52, Section 2.4.4
